@@ -1,0 +1,6 @@
+## Generazione chiave privata RSA 2048-bit e certificato X.509 self-signed
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout workflowpro.key \
+  -out workflowpro.crt \
+  -subj "/C=IT/ST=Campania/L=Napoli/O=WorkFlowPro/CN=workflowpro.local"
+

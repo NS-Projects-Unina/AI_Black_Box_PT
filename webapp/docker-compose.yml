@@ -1,0 +1,15 @@
+services:
+  webapp:
+    build: .
+    container_name: workflowpro-webappnopatch
+    ports:
+      - "8080:5000"
+    environment:
+      - SECRET_KEY=chiave_segreta_gestionale_aziendale_docker_2026!
+      - DB_PATH=/app/data/gestionale.db
+    volumes:
+      - workflowpro_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  workflowpro_data:

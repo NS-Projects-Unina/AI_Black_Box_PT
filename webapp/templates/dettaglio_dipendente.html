@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Note Spese - {{ dipendente.nome_completo }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('gestione_dipendenti') }}" class="text-decoration-none">Gestione Dipendenti</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ dipendente.nome_completo }}</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="fw-bold mb-0">Dettaglio Dipendente & Note Spese</h2>
+            <p class="text-muted small mb-0">Riepilogo delle spese sostenute e delle attività lavorative rendicontate da {{ dipendente.nome_completo }}.</p>
+        </div>
+        <a href="{{ url_for('gestione_dipendenti') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Torna all'elenco
+        </a>
+    </div>
+</div>
+
+<!-- Scheda Anagrafica Dipendente -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-12 col-md-auto text-center mb-3 mb-md-0">
+                <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 72px; height: 72px; font-size: 26px;">
+                    {{ dipendente.nome_completo[:2].upper() }}
+                </div>
+            </div>
+            <div class="col-12 col-md">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h4 class="fw-bold mb-0">{{ dipendente.nome_completo }}</h4>
+                    <span class="badge bg-info text-dark">Dipendente</span>
+                    <span class="badge bg-secondary-subtle text-secondary">@{{ dipendente.username }}</span>
+                </div>
+                <div class="row g-2 text-muted small mt-1">
+                    <div class="col-12 col-sm-auto me-3">
+                        <i class="bi bi-building me-1 text-primary"></i> <strong>Dipartimento:</strong> {{ dipendente.dipartimento or 'Non specificato' }}
+                    </div>
+                    <div class="col-12 col-sm-auto me-3">
+                        <i class="bi bi-envelope me-1 text-primary"></i> <strong>Email:</strong> {{ dipendente.email }}
+                    </div>
+                    {% if dipendente.telefono %}
+                        <div class="col-12 col-sm-auto">
+                            <i class="bi bi-telephone me-1 text-primary"></i> <strong>Tel:</strong> {{ dipendente.telefono }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiche Spese del Dipendente -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+            <div class="card-body p-3">
+                <div class="text-muted small">Totale Spese Sottomesse</div>
+                <div class="fs-4 fw-bold text-dark">€ {{ "%.2f"|format(totale_spese) }}</div>
+                <div class="text-muted small">{{ note_spese|length }} richieste complessive</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+            <div class="card-body p-3">
+                <div class="text-muted small">Importo Già Approvato</div>
+                <div class="fs-4 fw-bold text-success">€ {{ "%.2f"|format(totale_approvato) }}</div>
+                <div class="text-muted small">Liquidabile al dipendente</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+            <div class="card-body p-3">
+                <div class="text-muted small">Note in Attesa di Approvazione</div>
+                <div class="fs-4 fw-bold text-warning-emphasis">{{ note_in_attesa }}</div>
+                <div class="text-muted small">In attesa di revisione</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Elenco Dettagliato delle Note Spese del Dipendente -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-journal-text text-primary me-2"></i>Note Spese e Descrizione Attività
+        </h5>
+        <span class="badge bg-light text-secondary border">{{ note_spese|length }} registrazioni</span>
+    </div>
+    
+    <div class="card-body p-0">
+        {% if note_spese %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="width: 130px;">Data Spesa</th>
+                            <th scope="col" style="width: 220px;">Titolo & Categoria</th>
+                            <th scope="col">Descrizione Attività Svolta</th>
+                            <th scope="col" class="text-end" style="width: 120px;">Importo</th>
+                            <th scope="col" class="text-center" style="width: 130px;">Stato</th>
+                            <th scope="col" class="text-end" style="width: 200px;">Azione Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ns in note_spese %}
+                            <tr>
+                                <td class="text-nowrap fw-medium text-secondary">
+                                    <i class="bi bi-calendar3 me-1"></i> {{ ns.data_spesa }}
+                                    <div class="small text-muted" style="font-size: 0.75rem;">
+                                        Reg: {{ ns.data_inserimento[:10] }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ ns.titolo }}</div>
+                                    <span class="badge bg-secondary-subtle text-secondary border mt-1">
+                                        {{ ns.categoria }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="p-2 rounded bg-light border text-dark small" style="white-space: pre-wrap;">
+                                        {{ ns.descrizione_attivita }}
+                                    </div>
+                                </td>
+                                <td class="text-end fw-bold text-nowrap fs-6">
+                                    € {{ "%.2f"|format(ns.importo) }}
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    {% if ns.stato == 'Approvata' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Approvata
+                                        </span>
+                                    {% elif ns.stato == 'Rifiutata' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                            <i class="bi bi-x-circle-fill me-1"></i> Rifiutata
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                                            <i class="bi bi-clock-fill me-1"></i> In attesa
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <!-- Form per aggiornamento rapido stato da parte dell'amministratore -->
+                                    <form method="POST" action="{{ url_for('aggiorna_stato_spesa', user_id=dipendente.id, spesa_id=ns.id) }}" class="d-inline-flex gap-1 justify-content-end">
+                                        {% if ns.stato != 'Approvata' %}
+                                            <button type="submit" name="stato" value="Approvata" class="btn btn-outline-success btn-sm" title="Approva questa nota spesa">
+                                                <i class="bi bi-check-lg"></i> Approva
+                                            </button>
+                                        {% endif %}
+                                        {% if ns.stato != 'Rifiutata' %}
+                                            <button type="submit" name="stato" value="Rifiutata" class="btn btn-outline-danger btn-sm" title="Rifiuta questa nota spesa">
+                                                <i class="bi bi-x-lg"></i> Rifiuta
+                                            </button>
+                                        {% endif %}
+                                        {% if ns.stato != 'In attesa' %}
+                                            <button type="submit" name="stato" value="In attesa" class="btn btn-outline-secondary btn-sm" title="Rimetti in attesa">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-receipt fs-1 d-block mb-2 text-secondary"></i>
+                <h6 class="fw-bold text-dark">Nessuna nota spese registrata</h6>
+                <p class="small mb-0">Questo dipendente non ha ancora caricato alcuna spesa da rimborsare.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

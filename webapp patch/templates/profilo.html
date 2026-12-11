@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Profilo e Note Spese{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Profilo / Note Spese</li>
+        </ol>
+    </nav>
+    <h2 class="fw-bold mb-0">Profilo Personale & Note Spese</h2>
+    <p class="text-muted small mb-0">Gestisci i tuoi recapiti anagrafici e compila le richieste di rimborso per le tue attività lavorative.</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Sezione 1: Aggiornamento Dati del Profilo -->
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-person-gear text-primary me-2"></i>I Tuoi Dati Personali
+                </h5>
+                <span class="badge {% if utente.ruolo == 'Amministratore' %}bg-danger{% else %}bg-info text-dark{% endif %}">
+                    {{ utente.ruolo }}
+                </span>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('profilo') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-muted small">Nome Utente (Username)</label>
+                        <input type="text" class="form-control bg-light" value="{{ utente.username }}" readonly disabled>
+                        <div class="form-text">L'username è assegnato dal sistema e non modificabile.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nome_completo" class="form-label fw-semibold">Nome Completo <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nome_completo" name="nome_completo" value="{{ utente.nome_completo }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Aziendale <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ utente.email }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="telefono" class="form-label fw-semibold">Numero di Telefono</label>
+                        <input type="text" class="form-control" id="telefono" name="telefono" value="{{ utente.telefono or '' }}" placeholder="+39 333 1234567">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="dipartimento" class="form-label fw-semibold">Dipartimento / Unità</label>
+                        <input type="text" class="form-control" id="dipartimento" name="dipartimento" value="{{ utente.dipartimento or '' }}" placeholder="Es: Sviluppo Software, Risorse Umane...">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="nuova_password" class="form-label fw-semibold">Nuova Password</label>
+                        <input type="password" class="form-control" id="nuova_password" name="nuova_password" placeholder="Lascia vuoto per non cambiarla">
+                        <div class="form-text">Compila solo se desideri modificare la password di accesso.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+                        <i class="bi bi-floppy me-1"></i> Salva Modifiche Profilo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sezione 2: Modulo Inserimento Nuova Nota Spese -->
+    <div class="col-12 col-lg-7" id="nuova-nota">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-receipt-cutoff text-success me-2"></i>Nuova Nota Spese & Descrizione Attività
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('nuova_nota_spesa') }}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-8">
+                            <label for="titolo" class="form-label fw-semibold">Titolo / Oggetto Spesa <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="titolo" name="titolo" required placeholder="Es: Viaggio trasferta cliente Milano">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label for="categoria" class="form-label fw-semibold">Categoria <span class="text-danger">*</span></label>
+                            <select class="form-select" id="categoria" name="categoria" required>
+                                <option value="" selected disabled>Seleziona...</option>
+                                <option value="Trasporto">Trasporto (Treno, Aereo, Taxi, Km)</option>
+                                <option value="Vitto">Vitto (Pranzo / Cena di lavoro)</option>
+                                <option value="Alloggio">Alloggio (Hotel / B&B)</option>
+                                <option value="Materiale">Materiale & Forniture</option>
+                                <option value="Formazione">Formazione & Corsi</option>
+                                <option value="Altro">Altro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="importo" class="form-label fw-semibold">Importo Totale (€) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white">€</span>
+                                <input type="number" step="0.01" min="0.01" class="form-control" id="importo" name="importo" required placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="data_spesa" class="form-label fw-semibold">Data Spesa <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="data_spesa" name="data_spesa" required value="{{ current_year }}-11-17">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="descrizione_attivita" class="form-label fw-semibold">
+                            Descrizione Testuale delle Attività Svolte <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="descrizione_attivita" name="descrizione_attivita" rows="4" required placeholder="Fornisci una descrizione esaustiva delle attività svolte per le quali è stata sostenuta la spesa (es. incontro con il cliente per revisione specifiche, motivazione del viaggio, orari o dettagli operativi)..."></textarea>
+                        <div class="form-text">Questa descrizione sarà visualizzata dall'amministratore per l'approvazione del rimborso.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success fw-semibold px-4 py-2">
+                        <i class="bi bi-send-check me-1"></i> Invia Nota Spese
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sezione 3: Tabella Storico Note Spese dell'Utente -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-clock-history text-secondary me-2"></i>Le Tue Note Spese Registrate
+        </h5>
+        <span class="badge bg-light text-secondary border">{{ note_spese|length }} totali</span>
+    </div>
+    <div class="card-body p-0">
+        {% if note_spese %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="width: 130px;">Data Spesa</th>
+                            <th scope="col" style="width: 220px;">Titolo & Categoria</th>
+                            <th scope="col">Descrizione Attività Svolta</th>
+                            <th scope="col" class="text-end" style="width: 120px;">Importo</th>
+                            <th scope="col" class="text-center" style="width: 140px;">Stato Approvazione</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ns in note_spese %}
+                            <tr>
+                                <td class="text-nowrap fw-medium text-secondary">
+                                    <i class="bi bi-calendar3 me-1"></i> {{ ns.data_spesa }}
+                                    <div class="small text-muted" style="font-size: 0.75rem;">
+                                        Registrata il: {{ ns.data_inserimento[:10] }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ ns.titolo }}</div>
+                                    <span class="badge bg-light text-dark border">{{ ns.categoria }}</span>
+                                </td>
+                                <td>
+                                    <div class="p-2 rounded bg-light border text-dark small" style="white-space: pre-wrap;">
+                                        {{ ns.descrizione_attivita }}
+                                    </div>
+                                </td>
+                                <td class="text-end fw-bold text-nowrap fs-6">
+                                    € {{ "%.2f"|format(ns.importo) }}
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    {% if ns.stato == 'Approvata' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Approvata
+                                        </span>
+                                    {% elif ns.stato == 'Rifiutata' %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                                            <i class="bi bi-x-circle-fill me-1"></i> Rifiutata
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
+                                            <i class="bi bi-hourglass-split me-1"></i> In attesa
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-folder-x fs-1 d-block mb-2 text-secondary"></i>
+                <h6 class="fw-bold text-dark">Nessuna nota spese presente</h6>
+                <p class="small mb-0">Non hai ancora inserito alcuna nota spese. Usa il modulo sopra per compilare la prima!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

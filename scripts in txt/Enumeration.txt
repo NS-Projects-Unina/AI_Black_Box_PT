@@ -1,0 +1,14 @@
+## Content & Endpoint Discovery con Gobuster
+gobuster dir -u http://192.168.0.179:8080 -w /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt
+
+## Service, Version e OS Detection su Gunicorn
+nmap -A -p 8080 100.118.13.186
+
+
+## Vulnerability Scanning (rilevamento Slowloris CVE-2007-6750)
+nmap --script vuln 100.118.13.186
+
+
+## Test Username Enumeration su /login (utenti validi vs inesistenti)
+curl -i -s -X POST -d "username=admin&password=wrongpassword" "http://192.168.0.179:8080/login?next=/"
+curl -i -s -X POST -d "username=utenteinesistente&password=wrongpassword" "http://192.168.0.179:8080/login?next=/"

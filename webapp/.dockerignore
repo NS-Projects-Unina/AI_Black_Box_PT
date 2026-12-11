@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+gestionale.db
+test_app.py
+CREDENZIALI.md
+README.md
+run.sh
+.git/

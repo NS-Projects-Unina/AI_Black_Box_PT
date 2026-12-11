@@ -1,0 +1,5 @@
+##Passive Banner
+curl -i http://100.118.13.186:8080/
+
+## Decodifica payload Base64 del cookie di sessione Flask
+echo "eyJfZmxhc2hlcyI6W3siIHQiOlsid2FybmluZyIsIkVmZmV0dHVhIGlsIGxvZ2luIHBlciBhY2NlZGVyZSBhbGxhIHBhZ2luYSByaWNoaWVzdGEuIl19XX0" | base64 -d

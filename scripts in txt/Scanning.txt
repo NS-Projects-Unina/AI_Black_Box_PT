@@ -1,0 +1,5 @@
+## TCP SYN Stealth Scan (porte 1-60000)
+nmap -sS -p 1-60000 100.118.13.186
+
+## Analisi configurazioni HTTP e security headers con Nikto
+nikto -host 100.118.13.186 -p 8080

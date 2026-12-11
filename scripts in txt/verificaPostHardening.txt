@@ -1,0 +1,32 @@
+##Verifica V-01
+
+curl -i http://192.168.0.179  
+curl -ik https://192.168.0.179
+
+##Verifica V-02
+nmap -sS -p 1-1000 192.168.0.179
+nmap -A -p 80,443 192.168.0.179
+nmap --script vuln 192.168.0.179
+
+#Verifica V-03
+for i in {1..6}; do
+  curl -k -s -o /dev/null -w "Tentativo $i -> HTTP %{http_code}\n" \
+    -X POST -d "username=admin&password=password$i" \
+    https://192.168.0.179/login
+done
+
+##Verifica V-04
+for payload in "http://example.com" "//example.com" "/\\example.com" "%2f%5cexample.com"; do
+  echo "=== Payload: $payload ==="
+  curl -k -s -i -X POST \
+    --data-urlencode "username=admin" \
+    --data-urlencode 'password=Admin123!' \
+    "https://192.168.0.179/login?next=${payload}" | grep -iE "^HTTP/|location:"
+done
+
+# Test blocco Cross-Site Scripting (XSS)
+curl -k -i "https://192.168.0.179/?q=<script>alert(1)</script>"
+
+# Test blocco SQL Injection
+curl -k -i "https://192.168.0.179/?id=1'%20OR%20'1'='1"
+

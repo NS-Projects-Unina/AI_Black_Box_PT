@@ -1,0 +1,46 @@
+services:
+  webapp:
+    build: .
+    container_name: workflowpro-webapp
+    env_file:
+      - .env
+    expose:
+      - "5000"
+    volumes:
+      - workflowpro_data:/app/data
+    networks:
+      - internal_net
+    restart: unless-stopped
+
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    container_name: workflowpro-waf
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      - PORT=8080
+      - SSL_PORT=8443
+      - SERVER_NAME=_
+      - BACKEND=http://webapp:5000
+      - SSL_CERT=/etc/nginx/certs/workflowpro.crt
+      - SSL_CERT_KEY=/etc/nginx/certs/workflowpro.key
+      - MODSEC_RULE_ENGINE=On
+      - PARANOIA=1
+      - ANOMALY_INBOUND=5
+      - ANOMALY_OUTBOUND=4
+    volumes:
+      - ./WAF/default.conf.template:/etc/nginx/templates/conf.d/default.conf.template:ro
+      - ./WAF/certificati:/etc/nginx/certs:ro
+    depends_on:
+      - webapp
+    networks:
+      - internal_net
+    restart: unless-stopped
+
+networks:
+  internal_net:
+    driver: bridge
+
+volumes:
+  workflowpro_data:

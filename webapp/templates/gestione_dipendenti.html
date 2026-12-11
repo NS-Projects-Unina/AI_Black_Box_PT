@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Gestione Dipendenti{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Gestione Dipendenti</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-0">Gestione Dipendenti & Note Spese</h2>
+        <p class="text-muted small mb-0">Cerca tra i dipendenti dell'azienda e consulta le loro note spese e relative attività svolte.</p>
+    </div>
+</div>
+
+<!-- Barra di Ricerca Dipendenti -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <form method="GET" action="{{ url_for('gestione_dipendenti') }}" class="row g-2 align-items-center">
+            <div class="col-12 col-md-8 col-lg-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           class="form-control border-start-0 ps-0 py-2" 
+                           name="cerca" 
+                           placeholder="Cerca dipendente per nome, cognome, username o dipartimento..." 
+                           value="{{ query_cerca }}" 
+                           autofocus>
+                </div>
+            </div>
+            <div class="col-6 col-md-2 col-lg-2">
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-funnel me-1"></i> Cerca
+                </button>
+            </div>
+            <div class="col-6 col-md-2 col-lg-1">
+                <a href="{{ url_for('gestione_dipendenti') }}" class="btn btn-outline-secondary w-100 py-2" title="Azzera filtro">
+                    Reset
+                </a>
+            </div>
+        </form>
+
+        {% if query_cerca %}
+            <div class="mt-3 pt-3 border-top d-flex align-items-center justify-content-between small text-muted">
+                <div>
+                    Filtro applicato per: <strong class="text-dark">"{{ query_cerca }}"</strong> 
+                    ({{ dipendenti|length }} dipendenti trovati)
+                </div>
+                <a href="{{ url_for('gestione_dipendenti') }}" class="text-decoration-none">
+                    <i class="bi bi-x-circle me-1"></i> Mostra tutti
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tabella Elenco Dipendenti -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-people-fill text-primary me-2"></i>Elenco Dipendenti Aziendali
+        </h5>
+        <span class="badge bg-light text-secondary border">Totale: {{ dipendenti|length }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Dipendente</th>
+                    <th scope="col">Dipartimento</th>
+                    <th scope="col">Contatti</th>
+                    <th scope="col" class="text-center">Note Spese</th>
+                    <th scope="col" class="text-end">Totale Richiesto</th>
+                    <th scope="col" class="text-end">Azioni</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if dipendenti %}
+                    {% for d in dipendenti %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center me-3" style="width: 44px; height: 44px;">
+                                        {{ d.nome_completo[:2].upper() }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ d.nome_completo }}</div>
+                                        <div class="text-muted small">@{{ d.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis px-2 py-1">
+                                    <i class="bi bi-building me-1"></i> {{ d.dipartimento or 'Non specificato' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="small text-muted">
+                                    <div><i class="bi bi-envelope me-1"></i> {{ d.email }}</div>
+                                    {% if d.telefono %}
+                                        <div><i class="bi bi-telephone me-1"></i> {{ d.telefono }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="fw-bold">{{ d.tot_note }}</span>
+                                {% if d.note_in_attesa and d.note_in_attesa > 0 %}
+                                    <div class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mt-1">
+                                        <i class="bi bi-exclamation-circle me-1"></i> {{ d.note_in_attesa }} in attesa
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold text-dark">
+                                € {{ "%.2f"|format(d.tot_speso) }}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('dettaglio_dipendente', user_id=d.id) }}" class="btn btn-primary btn-sm px-3 fw-medium">
+                                    <i class="bi bi-receipt-cutoff me-1"></i> Visualizza Note Spese
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-search fs-1 d-block mb-2 text-secondary"></i>
+                            <h6 class="fw-bold text-dark">Nessun dipendente trovato</h6>
+                            <p class="small mb-3">Nessun dipendente corrisponde ai criteri di ricerca specificati.</p>
+                            <a href="{{ url_for('gestione_dipendenti') }}" class="btn btn-outline-primary btn-sm">
+                                Resetta la ricerca
+                            </a>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

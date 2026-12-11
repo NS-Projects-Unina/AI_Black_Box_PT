@@ -1,0 +1,59 @@
+# Mitigazione DoS e Brute-Force (Chiusura V-02 / CVE-2007-6750)
+limit_conn_zone $binary_remote_addr zone=conn_per_ip:10m;
+limit_req_zone  $binary_remote_addr zone=req_general:10m rate=10r/s;
+limit_req_zone  $binary_remote_addr zone=req_login:10m   rate=5r/m;
+
+# Redirect forzato HTTP -> HTTPS (Chiusura V-01)
+server {
+    listen 8080;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+# Server HTTPS + ModSecurity WAF + Reverse Proxy
+server {
+    listen 8443 ssl;
+    http2 on;
+    server_name _;
+    modsecurity on;
+
+
+
+    # Certificati e protocolli TLS 1.2 / 1.3 (Chiusura V-01)
+    ssl_certificate     /etc/nginx/certs/workflowpro.crt;
+    ssl_certificate_key /etc/nginx/certs/workflowpro.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5:!3DES;
+    ssl_prefer_server_ciphers on;
+
+    # Timeout restrittivi anti-Slowloris (Chiusura V-02)
+    client_header_timeout 10s;
+    client_body_timeout   10s;
+    send_timeout          10s;
+    keepalive_timeout     30s;
+    limit_conn conn_per_ip 15;
+
+    # Header aggiuntivi di trasporto sicuro
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Protezione endpoint di login
+    location /login {
+        limit_req zone=req_login burst=3 nodelay;
+        proxy_pass http://webapp:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Inoltro verso l'applicazione Flask isolata
+    location / {
+        limit_req zone=req_general burst=20 nodelay;
+        proxy_pass http://webapp:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
