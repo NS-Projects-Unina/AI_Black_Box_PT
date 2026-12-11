@@ -10,7 +10,7 @@ server {
     return 301 https://$host$request_uri;
 }
 
-# Server HTTPS + ModSecurity WAF + Reverse Proxy
+#ModSecurity
 server {
     listen 8443 ssl;
     http2 on;
